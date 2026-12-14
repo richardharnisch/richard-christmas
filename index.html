@@ -10,12 +10,10 @@
   <style>
     :root {
       --vh: 1vh;
-      /* frame thickness: gold padding + 3px inner border */
-      --pad: clamp(8px, calc(1.6 * var(--vh)), 16px);
       /* photo height: most of the screen, limited by width on narrow screens */
-      --ph: min(calc(80 * var(--vh)), calc(88vw * 1.301));
-      /* free space above and below the framed photo */
-      --gap: calc((100 * var(--vh) - var(--ph) - 2 * var(--pad) - 6px) / 2);
+      --ph: min(calc(80 * var(--vh)), calc(88vw * 1.321));
+      /* free space above and below the photo */
+      --gap: calc((100 * var(--vh) - var(--ph)) / 2);
       /* WordArt width */
       --tw: min(96vw, calc(var(--ph) * 1.25));
     }
@@ -50,32 +48,22 @@
     .wordart.top    { top:    calc(-1 * min(var(--ph) * 0.11, var(--gap))); }
     .wordart.bottom { bottom: calc(-1 * min(var(--ph) * 0.08, var(--gap))); }
 
-    /* Word 2010 "Bevel Rectangle" picture style */
+    /* Cut-out sticker photo with a clip-art drop shadow */
     .frame {
       position: relative;
       z-index: 2;
-      padding: var(--pad);
-      border-radius: 6px;
-      background: linear-gradient(135deg, #fff7c2 0%, #f2c230 25%, #a8740a 50%, #f7d65a 75%, #fff2a8 100%);
-      box-shadow:
-        inset 3px 3px 4px rgba(255,255,255,.9),
-        inset -3px -3px 4px rgba(90,50,0,.7),
-        8px 12px 22px rgba(0,0,0,.6);
       transform: rotate(-2deg);
+      filter: drop-shadow(10px 14px 10px rgba(0,0,0,.55));
     }
     .frame img, .placeholder {
-      box-sizing: content-box;
       height: var(--ph);
       width: auto;
-      aspect-ratio: 548 / 713;
-      border: 3px solid #7a4e00;
+      aspect-ratio: 374 / 494;
     }
     .frame img { display: block; }
     .placeholder {
       display: none;
-      background: #fff;
-      color: #c00;
-      font-size: calc(var(--ph) * 0.3);
+      font-size: calc(var(--ph) * 0.5);
       place-items: center;
     }
     .frame.missing img { display: none; }
@@ -143,7 +131,7 @@
     </svg>
 
     <div class="frame" id="frame">
-      <img src="santa.jpg" alt="Richard in a Santa suit"
+      <img src="santa.png" alt="Richard in a Santa suit"
            onerror="document.getElementById('frame').classList.add('missing')">
       <div class="placeholder" aria-hidden="true">🎅</div>
     </div>
