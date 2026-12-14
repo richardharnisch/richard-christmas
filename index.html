@@ -8,30 +8,53 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Anton&display=swap" rel="stylesheet">
   <style>
-    html, body { margin: 0; min-height: 100%; }
+    :root {
+      --vh: 1vh;
+      /* frame thickness: gold padding + 3px inner border */
+      --pad: clamp(8px, calc(1.6 * var(--vh)), 16px);
+      /* photo height: most of the screen, limited by width on narrow screens */
+      --ph: min(calc(80 * var(--vh)), calc(88vw * 1.301));
+      /* free space above and below the framed photo */
+      --gap: calc((100 * var(--vh) - var(--ph) - 2 * var(--pad) - 6px) / 2);
+      /* WordArt width */
+      --tw: min(96vw, calc(var(--ph) * 1.25));
+    }
+    @supports (height: 100dvh) {
+      :root { --vh: 1dvh; }
+    }
+
+    html, body { margin: 0; height: 100%; overflow: hidden; }
     body {
-      min-height: 100vh;
-      overflow-x: hidden;
+      height: calc(100 * var(--vh));
       background:
         radial-gradient(ellipse at 50% 35%, #3f8fe0 0%, #1a4fa0 45%, #0a1f55 100%);
       font-family: Impact, Anton, "Arial Black", sans-serif;
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      justify-content: center;
-      padding: 2vh 0 4vh;
-      box-sizing: border-box;
+      display: grid;
+      place-items: center;
     }
 
-    .wordart { display: block; width: min(96vw, 1000px); height: auto; overflow: visible; }
-    .wordart text { font-family: Impact, Anton, "Arial Black", sans-serif; }
+    .card { position: relative; }
 
-    /* Word 2010 "Bevel Rectangle" picture style + reflection */
+    .wordart {
+      position: absolute;
+      left: 50%;
+      width: var(--tw);
+      height: auto;
+      transform: translateX(-50%);
+      z-index: 3;
+      overflow: visible;
+      pointer-events: none;
+    }
+    .wordart text { font-family: Impact, Anton, "Arial Black", sans-serif; }
+    /* Overlap the photo, but never leave the screen */
+    .wordart.top    { top:    calc(-1 * min(var(--ph) * 0.11, var(--gap))); }
+    .wordart.bottom { bottom: calc(-1 * min(var(--ph) * 0.08, var(--gap))); }
+
+    /* Word 2010 "Bevel Rectangle" picture style */
     .frame {
       position: relative;
       z-index: 2;
-      margin: -2vh 0 2vh;
-      padding: 14px;
+      padding: var(--pad);
       border-radius: 6px;
       background: linear-gradient(135deg, #fff7c2 0%, #f2c230 25%, #a8740a 50%, #f7d65a 75%, #fff2a8 100%);
       box-shadow:
@@ -39,23 +62,20 @@
         inset -3px -3px 4px rgba(90,50,0,.7),
         8px 12px 22px rgba(0,0,0,.6);
       transform: rotate(-2deg);
-      -webkit-box-reflect: below 6px linear-gradient(transparent 65%, rgba(255,255,255,.35));
     }
-    .frame img {
-      display: block;
-      width: min(70vw, 340px);
-      height: auto;
+    .frame img, .placeholder {
+      box-sizing: content-box;
+      height: var(--ph);
+      width: auto;
+      aspect-ratio: 548 / 713;
       border: 3px solid #7a4e00;
-      box-shadow: inset 0 0 0 1px #fff;
     }
+    .frame img { display: block; }
     .placeholder {
       display: none;
-      width: min(70vw, 340px);
-      aspect-ratio: 3 / 4;
-      border: 3px dashed #7a4e00;
       background: #fff;
       color: #c00;
-      font-size: clamp(5rem, 20vw, 9rem);
+      font-size: calc(var(--ph) * 0.3);
       place-items: center;
     }
     .frame.missing img { display: none; }
@@ -83,93 +103,90 @@
 </head>
 <body>
 
-  <!-- HO HO HO! : arched WordArt, fire gradient, 3D extrusion -->
-  <svg class="wordart" viewBox="0 0 1000 330" role="img" aria-label="HO HO HO!">
-    <defs>
-      <linearGradient id="fire" x1="0" y1="0" x2="0" y2="1">
-        <stop offset="0"    stop-color="#fffbd0"/>
-        <stop offset="0.3"  stop-color="#ffd700"/>
-        <stop offset="0.55" stop-color="#ff8c00"/>
-        <stop offset="0.8"  stop-color="#e60000"/>
-        <stop offset="1"    stop-color="#7a0000"/>
-      </linearGradient>
-      <linearGradient id="shine" x1="0" y1="0" x2="0" y2="1">
-        <stop offset="0"    stop-color="#fff" stop-opacity=".85"/>
-        <stop offset="0.45" stop-color="#fff" stop-opacity="0"/>
-      </linearGradient>
-      <path id="arch" d="M 70 300 Q 500 -60 930 300"/>
-      <text id="hoBase" font-size="150" letter-spacing="6" text-anchor="middle">
-        <textPath href="#arch" startOffset="50%">HO HO HO!</textPath>
-      </text>
-      <filter id="glowRed" x="-20%" y="-20%" width="140%" height="140%">
-        <feGaussianBlur in="SourceAlpha" stdDeviation="8" result="b"/>
-        <feFlood flood-color="#fff36b" flood-opacity=".9"/>
-        <feComposite in2="b" operator="in" result="g"/>
-        <feMerge><feMergeNode in="g"/><feMergeNode in="SourceGraphic"/></feMerge>
-      </filter>
-    </defs>
-    <g filter="url(#glowRed)">
-      <use href="#hoBase" fill="#3a0000" transform="translate(12,12)"/>
-      <use href="#hoBase" fill="#4d0000" transform="translate(10,10)"/>
-      <use href="#hoBase" fill="#600000" transform="translate(8,8)"/>
-      <use href="#hoBase" fill="#700000" transform="translate(6,6)"/>
-      <use href="#hoBase" fill="#800000" transform="translate(4,4)"/>
-      <use href="#hoBase" fill="#900000" transform="translate(2,2)"/>
-      <use href="#hoBase" fill="url(#fire)" stroke="#2b0000" stroke-width="4" paint-order="stroke"/>
-      <use href="#hoBase" fill="url(#shine)"/>
-    </g>
-  </svg>
+  <div class="card">
 
-  <div class="frame" id="frame">
-    <img src="santa.jpg" alt="Richard in a Santa suit"
-         onerror="document.getElementById('frame').classList.add('missing')">
-    <div class="placeholder" aria-hidden="true">🎅</div>
+    <!-- HO HO HO! : arched WordArt, fire gradient, 3D extrusion -->
+    <svg class="wordart top" viewBox="0 0 1000 260" role="img" aria-label="HO HO HO!">
+      <defs>
+        <linearGradient id="fire" x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0"    stop-color="#fffbd0"/>
+          <stop offset="0.3"  stop-color="#ffd700"/>
+          <stop offset="0.55" stop-color="#ff8c00"/>
+          <stop offset="0.8"  stop-color="#e60000"/>
+          <stop offset="1"    stop-color="#7a0000"/>
+        </linearGradient>
+        <linearGradient id="shine" x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0"    stop-color="#fff" stop-opacity=".85"/>
+          <stop offset="0.45" stop-color="#fff" stop-opacity="0"/>
+        </linearGradient>
+        <path id="arch" d="M 60 250 Q 500 40 940 250"/>
+        <text id="hoBase" font-size="150" letter-spacing="6" text-anchor="middle">
+          <textPath href="#arch" startOffset="50%">HO HO HO!</textPath>
+        </text>
+        <filter id="glowRed" x="-20%" y="-20%" width="140%" height="140%">
+          <feGaussianBlur in="SourceAlpha" stdDeviation="8" result="b"/>
+          <feFlood flood-color="#fff36b" flood-opacity=".9"/>
+          <feComposite in2="b" operator="in" result="g"/>
+          <feMerge><feMergeNode in="g"/><feMergeNode in="SourceGraphic"/></feMerge>
+        </filter>
+      </defs>
+      <g filter="url(#glowRed)">
+        <use href="#hoBase" fill="#3a0000" transform="translate(12,12)"/>
+        <use href="#hoBase" fill="#4d0000" transform="translate(10,10)"/>
+        <use href="#hoBase" fill="#600000" transform="translate(8,8)"/>
+        <use href="#hoBase" fill="#700000" transform="translate(6,6)"/>
+        <use href="#hoBase" fill="#800000" transform="translate(4,4)"/>
+        <use href="#hoBase" fill="#900000" transform="translate(2,2)"/>
+        <use href="#hoBase" fill="url(#fire)" stroke="#2b0000" stroke-width="4" paint-order="stroke"/>
+        <use href="#hoBase" fill="url(#shine)"/>
+      </g>
+    </svg>
+
+    <div class="frame" id="frame">
+      <img src="santa.jpg" alt="Richard in a Santa suit"
+           onerror="document.getElementById('frame').classList.add('missing')">
+      <div class="placeholder" aria-hidden="true">🎅</div>
+    </div>
+
+    <!-- MERRY CHRISTMAS! : wavy rainbow WordArt with 3D extrusion -->
+    <svg class="wordart bottom" viewBox="0 0 1000 250" role="img" aria-label="MERRY CHRISTMAS!">
+      <defs>
+        <linearGradient id="rainbow" x1="0" y1="0" x2="1" y2="0">
+          <stop offset="0"    stop-color="#ff1a1a"/>
+          <stop offset="0.18" stop-color="#ff9900"/>
+          <stop offset="0.36" stop-color="#ffee00"/>
+          <stop offset="0.54" stop-color="#22cc22"/>
+          <stop offset="0.72" stop-color="#1e90ff"/>
+          <stop offset="0.88" stop-color="#8a2be2"/>
+          <stop offset="1"    stop-color="#ff33cc"/>
+        </linearGradient>
+        <linearGradient id="shine2" x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0"   stop-color="#fff" stop-opacity=".9"/>
+          <stop offset="0.5" stop-color="#fff" stop-opacity="0"/>
+        </linearGradient>
+        <path id="wave" d="M 25 150 C 200 70, 330 70, 500 150 S 800 230, 975 150"/>
+        <text id="mcBase" font-size="104" letter-spacing="3" text-anchor="middle">
+          <textPath href="#wave" startOffset="50%">MERRY CHRISTMAS!</textPath>
+        </text>
+        <filter id="dropDark" x="-10%" y="-20%" width="120%" height="150%">
+          <feDropShadow dx="0" dy="6" stdDeviation="6" flood-color="#000" flood-opacity=".6"/>
+        </filter>
+      </defs>
+
+      <g filter="url(#dropDark)">
+        <!-- 3D extrusion -->
+        <use href="#mcBase" fill="#0b0b3a" transform="translate(10,10)"/>
+        <use href="#mcBase" fill="#141452" transform="translate(8,8)"/>
+        <use href="#mcBase" fill="#1d1d6b" transform="translate(6,6)"/>
+        <use href="#mcBase" fill="#262684" transform="translate(4,4)"/>
+        <use href="#mcBase" fill="#30309d" transform="translate(2,2)"/>
+        <!-- face -->
+        <use href="#mcBase" fill="url(#rainbow)" stroke="#000" stroke-width="3.5" paint-order="stroke"/>
+        <use href="#mcBase" fill="url(#shine2)"/>
+      </g>
+    </svg>
+
   </div>
-
-  <!-- MERRY CHRISTMAS! : wavy rainbow WordArt with reflection -->
-  <svg class="wordart" viewBox="0 -40 1000 420" role="img" aria-label="MERRY CHRISTMAS!">
-    <defs>
-      <linearGradient id="rainbow" x1="0" y1="0" x2="1" y2="0">
-        <stop offset="0"    stop-color="#ff1a1a"/>
-        <stop offset="0.18" stop-color="#ff9900"/>
-        <stop offset="0.36" stop-color="#ffee00"/>
-        <stop offset="0.54" stop-color="#22cc22"/>
-        <stop offset="0.72" stop-color="#1e90ff"/>
-        <stop offset="0.88" stop-color="#8a2be2"/>
-        <stop offset="1"    stop-color="#ff33cc"/>
-      </linearGradient>
-      <linearGradient id="shine2" x1="0" y1="0" x2="0" y2="1">
-        <stop offset="0"   stop-color="#fff" stop-opacity=".9"/>
-        <stop offset="0.5" stop-color="#fff" stop-opacity="0"/>
-      </linearGradient>
-      <linearGradient id="fade" x1="0" y1="0" x2="0" y2="1">
-        <stop offset="0"   stop-color="#fff" stop-opacity=".55"/>
-        <stop offset="0.6" stop-color="#fff" stop-opacity="0"/>
-      </linearGradient>
-      <mask id="reflMask" maskUnits="userSpaceOnUse" x="0" y="215" width="1000" height="165">
-        <rect x="0" y="215" width="1000" height="165" fill="url(#fade)"/>
-      </mask>
-      <path id="wave" d="M 25 150 C 200 70, 330 70, 500 150 S 800 230, 975 150"/>
-      <text id="mcBase" font-size="104" letter-spacing="3" text-anchor="middle">
-        <textPath href="#wave" startOffset="50%">MERRY CHRISTMAS!</textPath>
-      </text>
-    </defs>
-
-    <!-- reflection -->
-    <g mask="url(#reflMask)" opacity=".7">
-      <use href="#mcBase" fill="url(#rainbow)" transform="translate(0,440) scale(1,-1)"/>
-    </g>
-
-    <!-- 3D extrusion -->
-    <use href="#mcBase" fill="#0b0b3a" transform="translate(10,10)"/>
-    <use href="#mcBase" fill="#141452" transform="translate(8,8)"/>
-    <use href="#mcBase" fill="#1d1d6b" transform="translate(6,6)"/>
-    <use href="#mcBase" fill="#262684" transform="translate(4,4)"/>
-    <use href="#mcBase" fill="#30309d" transform="translate(2,2)"/>
-    <!-- face -->
-    <use href="#mcBase" fill="url(#rainbow)" stroke="#000" stroke-width="3.5" paint-order="stroke"/>
-    <use href="#mcBase" fill="url(#shine2)"/>
-  </svg>
 
   <script>
     // Falling snow
